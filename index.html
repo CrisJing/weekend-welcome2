@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>迎接周末</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      text-align: center;
+      padding: 20px;
+    }
+    h1 {
+      font-size: 3rem;
+      margin-bottom: 0.5rem;
+      text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+    }
+    .subtitle {
+      font-size: 1.2rem;
+      opacity: 0.9;
+      margin-bottom: 2rem;
+    }
+    .countdown {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .time-block {
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 20px 30px;
+      min-width: 100px;
+    }
+    .time-block .num {
+      font-size: 3rem;
+      font-weight: bold;
+    }
+    .time-block .label {
+      font-size: 0.9rem;
+      opacity: 0.8;
+      margin-top: 5px;
+    }
+    .status {
+      margin-top: 2rem;
+      font-size: 1.5rem;
+    }
+    .emoji {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+    }
+    .footer {
+      position: fixed;
+      bottom: 20px;
+      opacity: 0.6;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="emoji" id="emoji">⏳</div>
+  <h1>迎接周末</h1>
+  <p class="subtitle">把疲惫留在今天，把快乐交给周末</p>
+  
+  <div class="countdown" id="countdown">
+    <div class="time-block"><div class="num" id="days">0</div><div class="label">天</div></div>
+    <div class="time-block"><div class="num" id="hours">0</div><div class="label">小时</div></div>
+    <div class="time-block"><div class="num" id="minutes">0</div><div class="label">分钟</div></div>
+    <div class="time-block"><div class="num" id="seconds">0</div><div class="label">秒</div></div>
+  </div>
+  
+  <p class="status" id="status"></p>
+  
+  <p class="footer">周末快乐 🎉</p>
+
+  <script>
+    function getNextWeekend() {
+      const now = new Date();
+      const day = now.getDay();
+      const hour = now.getHours();
+      
+      // 周六 0:00 开始算周末
+      if (day === 6 || day === 0) {
+        return null; // 已经是周末
+      }
+      
+      // 计算到周六 0:00 的时间
+      const daysUntilSat = 6 - day;
+      const target = new Date(now);
+      target.setDate(target.getDate() + daysUntilSat);
+      target.setHours(0, 0, 0, 0);
+      return target;
+    }
+
+    function update() {
+      const target = getNextWeekend();
+      const emoji = document.getElementById('emoji');
+      const status = document.getElementById('status');
+      
+      if (!target) {
+        // 周末了！
+        emoji.textContent = '🎉';
+        document.getElementById('days').textContent = '0';
+        document.getElementById('hours').textContent = '0';
+        document.getElementById('minutes').textContent = '0';
+        document.getElementById('seconds').textContent = '0';
+        status.textContent = '周末已到，尽情享受！';
+        document.body.style.background = 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)';
+        return;
+      }
+      
+      const now = new Date();
+      const diff = target - now;
+      
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+      
+      document.getElementById('days').textContent = days;
+      document.getElementById('hours').textContent = hours;
+      document.getElementById('minutes').textContent = minutes;
+      document.getElementById('seconds').textContent = seconds;
+      
+      if (days === 0 && hours < 4) {
+        emoji.textContent = '🔥';
+        status.textContent = '周末近在眼前！';
+      } else if (days === 0) {
+        emoji.textContent = '😎';
+        status.textContent = '今天就能见到周末！';
+      } else if (days === 1) {
+        emoji.textContent = '✨';
+        status.textContent = '明天就是周末！';
+      } else {
+        emoji.textContent = '⏳';
+        status.textContent = '再坚持一下...';
+      }
+    }
+
+    update();
+    setInterval(update, 1000);
+  </script>
+</body>
+</html>
